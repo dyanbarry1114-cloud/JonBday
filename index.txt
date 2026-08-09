@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Mighty Jon — Worthy Since 1987</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;600;700&family=Special+Elite&family=Playfair+Display:wght@400;700;900&family=UnifrakturMaguntia&family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --thor-blue:#1a3a6b; --electric-blue:#3ba9ff; --lightning-gold:#f0c040;
+  --marvel-red:#c0392b; --storm-silver:#c0c8d0; --void:#04060d; --steel:#0a1220;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Oswald',sans-serif;background:var(--void);color:#dde4ee;overflow-x:hidden;}
+.page{display:none;min-height:100vh;padding:90px 20px 60px;position:relative;}
+.page.active{display:block;}
+h1,h2,h3{font-family:'Bebas Neue',sans-serif;letter-spacing:1px;}
+
+/* electric divider used across pages */
+.bolt-div{height:3px;max-width:900px;margin:30px auto;background:linear-gradient(90deg,transparent,var(--electric-blue),var(--lightning-gold),var(--electric-blue),transparent);box-shadow:0 0 12px var(--electric-blue);}
+
+/* NAV */
+#topnav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(4,6,13,.95);backdrop-filter:blur(6px);border-bottom:2px solid var(--electric-blue);box-shadow:0 0 18px rgba(59,169,255,.4);display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:8px;}
+#topnav button{background:none;border:2px solid transparent;color:var(--storm-silver);font-family:'Oswald',sans-serif;font-weight:600;padding:8px 12px;cursor:pointer;font-size:13px;border-radius:4px;transition:.2s;white-space:nowrap;}
+#topnav button:hover{border-color:var(--electric-blue);color:var(--electric-blue);text-shadow:0 0 8px var(--electric-blue);}
+#topnav button.active{background:var(--electric-blue);color:var(--void);box-shadow:0 0 12px var(--electric-blue);}
+
+/* FOOTER */
+.pagefooter{max-width:900px;margin:60px auto 0;text-align:center;padding:20px;border-top:2px solid var(--lightning-gold);}
+.pagefooter .tag{font-family:'Cinzel',serif;font-weight:900;font-size:17px;letter-spacing:2px;color:var(--lightning-gold);text-shadow:0 0 10px rgba(240,192,64,.5);}
+.navbtns{display:flex;justify-content:space-between;max-width:900px;margin:30px auto 0;gap:10px;}
+.navbtns button{flex:1;background:var(--steel);color:var(--electric-blue);border:2px solid var(--electric-blue);padding:14px;font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;cursor:pointer;border-radius:6px;transition:.2s;}
+.navbtns button:hover:not([disabled]){background:var(--electric-blue);color:var(--void);box-shadow:0 0 16px var(--electric-blue);}
+
+/* JUKEBOX */
+#jukeboxBtn{position:fixed;bottom:24px;right:24px;z-index:2000;background:var(--void);color:var(--lightning-gold);border:3px solid var(--electric-blue);border-radius:50%;width:64px;height:64px;font-size:28px;cursor:pointer;box-shadow:0 0 20px var(--electric-blue);}
+#jukeboxModal{display:none;position:fixed;inset:0;z-index:3000;background:rgba(2,4,10,.92);align-items:center;justify-content:center;padding:20px;}
+#jukeboxModal.open{display:flex;}
+.jbox{background:var(--steel);border:2px solid var(--electric-blue);box-shadow:0 0 40px rgba(59,169,255,.4);border-radius:12px;max-width:520px;width:100%;max-height:85vh;overflow-y:auto;padding:20px;}
+.jbox h2{color:var(--lightning-gold);margin-bottom:10px;font-family:'Cinzel',serif;}
+.jbclose{float:right;background:none;border:none;color:#fff;font-size:24px;cursor:pointer;}
+.jbtrack{display:flex;align-items:center;justify-content:space-between;padding:10px;border-bottom:1px solid #1a2a44;}
+.jbtrack.playing{background:rgba(59,169,255,.15);}
+.jbtrack button.play{background:var(--void);border:2px solid var(--electric-blue);color:var(--electric-blue);border-radius:50%;width:36px;height:36px;cursor:pointer;}
+.jbplayer{position:sticky;top:0;background:var(--void);padding:10px;margin-bottom:10px;border-radius:8px;border:1px solid var(--electric-blue);}
+.jbplayer .now{font-size:13px;color:var(--lightning-gold);margin-bottom:6px;}
+.jbprogress{width:100%;height:6px;background:#1a2a44;border-radius:3px;cursor:pointer;overflow:hidden;}
+.jbprogress .fill{height:100%;background:var(--electric-blue);width:0%;box-shadow:0 0 8px var(--electric-blue);}
+.jbcontrols{display:flex;gap:10px;justify-content:center;margin-top:8px;}
+.jbcontrols button{background:var(--void);border:2px solid var(--electric-blue);color:var(--electric-blue);border-radius:50%;width:40px;height:40px;cursor:pointer;font-size:16px;}
+
+/* HERO PAGE */
+#page1{background:radial-gradient(ellipse at 50% 0%,rgba(59,169,255,.18),transparent 55%),radial-gradient(circle,rgba(26,58,107,.5) 1px,transparent 1px) center/22px 22px,var(--void);}
+.comicframe{max-width:900px;margin:0 auto;border:3px solid var(--electric-blue);border-radius:6px;padding:34px;position:relative;background:rgba(4,8,18,.7);box-shadow:0 0 50px rgba(59,169,255,.25),inset 0 0 60px rgba(0,0,0,.6);}
+.comicframe::before,.comicframe::after{content:"⚡";position:absolute;font-size:32px;color:var(--lightning-gold);text-shadow:0 0 12px var(--lightning-gold);}
+.comicframe::before{top:-20px;left:-14px;}
+.comicframe::after{bottom:-20px;right:-14px;}
+.herotitle{font-size:clamp(48px,10vw,116px);text-align:center;color:#eaf4ff;text-shadow:0 0 18px var(--electric-blue),4px 4px 0 var(--marvel-red),8px 8px 0 var(--void);line-height:.95;}
+.herosub{text-align:center;font-family:'Cinzel',serif;font-size:16px;letter-spacing:5px;color:var(--electric-blue);margin-top:12px;text-shadow:0 0 10px var(--electric-blue);}
+.statstrip{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:24px 0;font-size:13px;}
+.statstrip span{background:var(--steel);padding:8px 14px;border-radius:20px;border:1px solid var(--electric-blue);color:var(--storm-silver);}
+.photogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin:24px 0;}
+.comicpanel{border:3px solid var(--lightning-gold);background:var(--steel);aspect-ratio:3/4;overflow:hidden;position:relative;box-shadow:0 0 16px rgba(240,192,64,.25);}
+.comicpanel img{width:100%;height:100%;object-fit:cover;filter:contrast(1.08) saturate(1.05);}
+.comicpanel .cap{position:absolute;bottom:0;left:0;right:0;background:#f5e642;color:#000;border-top:3px solid #000;padding:5px 8px;font-family:'Special Elite',monospace;font-size:11px;}
+.blurbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:24px;}
+.captionbox{background:#f5e642;color:#000;border:3px solid #000;padding:14px;font-family:'Special Elite',monospace;font-size:13px;border-radius:2px;transform:rotate(-1deg);}
+
+/* NEWSPAPER — keep readable ink-on-paper */
+#page2{background:#e8dfc8;color:#1a1a1a;}
+.bugle-mast{text-align:center;border-bottom:5px double #000;border-top:5px double #000;padding:14px 0;margin-bottom:20px;}
+.bugle-mast h1{font-family:'UnifrakturMaguntia',serif;font-size:clamp(32px,7vw,64px);}
+.bugle-mast .sub{font-family:'Special Elite',monospace;font-size:14px;margin-top:6px;}
+.bugle-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;max-width:1000px;margin:0 auto;}
+.bugle-col{border-right:1px solid #999;padding-right:16px;}
+.bugle-col h3{font-family:'Playfair Display',serif;font-size:20px;border-bottom:2px solid #000;margin-bottom:8px;}
+.bugle-col p{font-family:'Special Elite',monospace;font-size:13px;line-height:1.6;margin-bottom:10px;}
+.timeline{max-width:1000px;margin:30px auto;font-family:'Special Elite',monospace;font-size:13px;}
+.timeline .item{padding:6px 0;border-bottom:1px dotted #999;}
+.timeline .starred{background:#f5e642;font-weight:bold;}
+.bugle-ad{max-width:600px;margin:30px auto;border:3px double #000;padding:14px;text-align:center;font-family:'Playfair Display',serif;font-style:italic;}
+#page2 .pagefooter .tag{color:#8a1a12;text-shadow:none;}
+
+/* POSTER PAGE — dark storm */
+#page3{background:radial-gradient(ellipse at 50% 20%,rgba(59,169,255,.22),transparent 60%),radial-gradient(ellipse at center,#0a1428 0%,var(--void) 80%);}
+.poster-title{text-align:center;font-family:'Cinzel',serif;font-weight:900;font-size:clamp(34px,8vw,74px);color:var(--lightning-gold);text-shadow:0 0 24px var(--electric-blue);}
+.callouts{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;max-width:1000px;margin:30px auto;}
+.callout{border:1px solid var(--electric-blue);background:rgba(10,20,40,.7);padding:16px;border-radius:4px;font-size:14px;box-shadow:0 0 14px rgba(59,169,255,.15);}
+.callout b{color:var(--lightning-gold);}
+.poster-strip{text-align:center;margin-top:30px;font-family:'Cinzel',serif;font-weight:900;font-size:20px;color:var(--electric-blue);letter-spacing:2px;text-shadow:0 0 12px var(--electric-blue);}
+
+/* SHIELD PAGE */
+#page4{background:linear-gradient(180deg,#08120a,#04060d);position:relative;overflow:hidden;}
+.classified-watermark{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%) rotate(-30deg);font-size:120px;font-family:'Bebas Neue';color:#fff;opacity:.05;pointer-events:none;white-space:nowrap;z-index:0;}
+.shield-header{text-align:center;border:2px solid #3ba9ff;padding:16px;font-family:'Cinzel',serif;font-weight:700;font-size:clamp(18px,4.5vw,30px);color:var(--electric-blue);position:relative;z-index:1;text-shadow:0 0 10px var(--electric-blue);}
+.intel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;max-width:1000px;margin:24px auto;position:relative;z-index:1;}
+.intel-card{background:rgba(6,14,10,.85);border:1px solid #2f5a6a;padding:14px;font-size:13px;position:relative;}
+.intel-card::before{content:"S.H.I.E.L.D.";position:absolute;top:6px;right:8px;font-size:8px;color:#3ba9ff;border:1px solid #2f5a6a;padding:2px 4px;}
+.intel-card .then{color:var(--storm-silver);}
+.intel-card .now{color:var(--lightning-gold);font-weight:bold;}
+.intel-card .mult{color:var(--electric-blue);font-size:11px;}
+
+/* MARVEL 1987 */
+#page5{background:radial-gradient(circle,rgba(192,57,43,.12) 1px,transparent 1px) center/16px 16px,linear-gradient(135deg,#0a1020,#04060d);}
+.marvel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;max-width:1000px;margin:20px auto;}
+.marvel-card{background:var(--steel);border:2px solid var(--lightning-gold);border-radius:6px;padding:12px;text-align:center;box-shadow:0 0 14px rgba(240,192,64,.15);}
+.marvel-card img{width:100%;border-radius:4px;margin-bottom:8px;aspect-ratio:2/3;object-fit:cover;background:#111;}
+.marvel-card p{font-size:12px;color:var(--storm-silver);}
+.marvel-note{max-width:700px;margin:24px auto;padding:16px;border-left:4px solid var(--electric-blue);background:rgba(59,169,255,.08);font-size:14px;font-style:italic;}
+#page5 h2,#page7 h2{text-shadow:0 0 16px var(--electric-blue);}
+
+/* HALL OF ASGARD — black + gold */
+#page6{background:radial-gradient(ellipse at 50% 0%,rgba(240,192,64,.1),transparent 55%),#050505;}
+@keyframes bulbflicker{0%,100%{opacity:1;}50%{opacity:.4;}}
+.filmreel-border{border-top:3px dashed var(--lightning-gold);border-bottom:3px dashed var(--lightning-gold);padding:20px 0;}
+.bulbs{display:flex;justify-content:center;gap:6px;margin-bottom:20px;}
+.bulbs span{width:8px;height:8px;border-radius:50%;background:var(--lightning-gold);box-shadow:0 0 8px var(--lightning-gold);animation:bulbflicker 1.4s infinite;}
+.bulbs span:nth-child(odd){animation-delay:.3s;}
+.hall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;max-width:1000px;margin:20px auto;}
+.hall-card{background:#0d0d0d;border:2px solid var(--lightning-gold);border-radius:8px;padding:14px;text-align:center;box-shadow:0 0 14px rgba(240,192,64,.12);}
+.hall-card .frame{border:3px solid var(--lightning-gold);border-radius:6px;overflow:hidden;margin-bottom:8px;aspect-ratio:1;background:#1a1a1a;}
+.hall-card .frame img{width:100%;height:100%;object-fit:cover;}
+.hall-card h4{color:var(--lightning-gold);font-family:'Bebas Neue';font-size:18px;}
+.hall-card p{font-size:12px;color:var(--storm-silver);}
+
+/* SOUNDTRACK */
+#page7{background:radial-gradient(ellipse at 50% 0%,rgba(59,169,255,.15),transparent 55%),#050510;}
+.vinyl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px;max-width:1000px;margin:20px auto;}
+.vinyl-card{background:#0a0a18;border:1px solid var(--electric-blue);border-radius:8px;padding:14px;text-align:center;box-shadow:0 0 14px rgba(59,169,255,.12);}
+@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+.vinyl-art{position:relative;width:120px;height:120px;margin:0 auto 10px;}
+.vinyl-art .disc{position:absolute;inset:0;border-radius:50%;background:#111;animation:spin 6s linear infinite;}
+.vinyl-art .disc img{width:100%;height:100%;object-fit:cover;border-radius:50%;opacity:.85;}
+.vinyl-art .hole{position:absolute;top:50%;left:50%;width:14px;height:14px;background:#050510;border-radius:50%;transform:translate(-50%,-50%);}
+.vinyl-card h4{color:var(--electric-blue);font-family:'Bebas Neue';font-size:17px;}
+.vinyl-card p{font-size:12px;color:var(--storm-silver);margin:6px 0;}
+.compare2{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:700px;margin:24px auto;}
+.compare2 .col{background:rgba(59,169,255,.08);border:1px solid var(--electric-blue);padding:14px;border-radius:6px;font-size:13px;}
+.compare2 h4{color:var(--electric-blue);margin-bottom:8px;}
+.playbtn{background:none;border:2px solid var(--lightning-gold);color:var(--lightning-gold);border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:13px;}
+.section-label{text-align:center;color:var(--storm-silver);font-weight:400;font-size:16px;font-family:'Cinzel',serif;letter-spacing:2px;}
+
+@media(max-width:600px){.comicframe{padding:16px;}.compare2{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<nav id="topnav">
+  <button onclick="showPage(1)" data-p="1">⚡ Hero</button>
+  <button onclick="showPage(2)" data-p="2">📰 Bugle</button>
+  <button onclick="showPage(3)" data-p="3">🔨 Poster</button>
+  <button onclick="showPage(4)" data-p="4">🛡️ S.H.I.E.L.D.</button>
+  <button onclick="showPage(5)" data-p="5">🎬 1987</button>
+  <button onclick="showPage(6)" data-p="6">🏛️ Asgard</button>
+  <button onclick="showPage(7)" data-p="7">🎵 Sound</button>
+</nav>
+
+<!-- PAGE 1: HERO -->
+<div class="page active" id="page1">
+  <div class="comicframe">
+    <div class="herotitle">THE MIGHTY JON</div>
+    <div class="herosub">FIRST APPEARANCE · AUGUST 9, 1987</div>
+    <div class="statstrip">
+      <span>39 YEARS</span><span>BORN A SUNDAY</span><span>GNR WAS 19 DAYS OLD</span><span>WORTHY SINCE 1987</span>
+    </div>
+    <div class="photogrid">
+      <div class="comicpanel"><img src="jon-baby-1.jpg" onerror="this.parentNode.style.display='none'"><div class="cap">ORIGIN STORY</div></div>
+      <div class="comicpanel"><img src="jon-baby-2.jpg" onerror="this.parentNode.style.display='none'"><div class="cap">THE THUNDER SLIDE</div></div>
+    </div>
+    <div class="blurbgrid">
+      <div class="captionbox">Born the same week U2 was #1 and GNR was 19 days old. That's a Thor-level entrance.</div>
+      <div class="captionbox">Supernova 1987A still lit the sky — first visible supernova since 1604.</div>
+      <div class="captionbox">Dow Jones sat at ~2,572 — just 10 weeks before Black Monday.</div>
+      <div class="captionbox">Iran-Contra hearings dominated the summer of his birth.</div>
+      <div class="captionbox">The Princess Bride hit theaters 47 days after he arrived.</div>
+      <div class="captionbox">Michael Jackson's Bad dropped just 22 days after birth.</div>
+      <div class="captionbox">Thor had been defending Earth for 25 years when Jon arrived.</div>
+      <div class="captionbox">August 9 — the 221st day of 1987, 144 remaining.</div>
+      <div class="captionbox">Worthy since a Sunday in August, 1987.</div>
+    </div>
+  </div>
+  <div class="pagefooter"><div class="tag">⚡ WORTHY SINCE AUGUST 9, 1987 · JONATHAN MAX KORNACKI · THE MIGHTY 39</div></div>
+  <div class="navbtns"><button disabled style="opacity:.3">← Prev</button><button onclick="showPage(2)">Next: The Bugle →</button></div>
+</div>
+
+<!-- PAGE 2: NEWSPAPER -->
+<div class="page" id="page2">
+  <div class="bugle-mast">
+    <h1>THE DAILY BUGLE</h1>
+    <div class="sub">AUGUST 9, 1987 · JONATHAN MAX KORNACKI ARRIVES</div>
+  </div>
+  <div class="bugle-grid">
+    <div class="bugle-col">
+      <h3>WASHINGTON &amp; MARKETS</h3>
+      <p>Iran-Contra hearings consume the capital all summer long.</p>
+      <p>Dow Jones holds near 2,572 — ten weeks before the Black Monday crash wipes 22% off in a single day.</p>
+      <p>Guns N Roses released Appetite for Destruction on July 21, just 19 days before Jon's arrival.</p>
+    </div>
+    <div class="bugle-col">
+      <h3>SCIENCE &amp; SPACE</h3>
+      <p>Supernova 1987A remains visible — the first naked-eye supernova since 1604, discovered February 23.</p>
+      <p>Klaus Barbie convicted in France, July 1987.</p>
+      <p>INF Treaty set to be signed this December.</p>
+    </div>
+    <div class="bugle-col">
+      <h3>ON THE AIRWAVES</h3>
+      <p>Married with Children and Full House both debut this year. Growing Pains, Who's the Boss, Family Ties, Cheers, and thirtysomething round out the summer lineup.</p>
+      <p>Baby Jessica rescue captivates the nation October 16.</p>
+    </div>
+  </div>
+  <div class="marvel-note" style="max-width:1000px;color:#1a1a1a;border-color:#8a1a12;background:rgba(138,26,18,.08);">Thor first appeared in Journey into Mystery #83 in 1962 — by 1987 he had been defending Earth for 25 years when Jon arrived.</div>
+  <div class="timeline">
+    <div class="item">March — The Joshua Tree by U2 released, becomes the defining album of the year</div>
+    <div class="item">April 19 — The Simpsons debuts as a short on The Tracey Ullman Show</div>
+    <div class="item">July — Klaus Barbie convicted in France</div>
+    <div class="item">July 21 — Appetite for Destruction released by Guns N Roses</div>
+    <div class="item starred">AUGUST 9 — JONATHAN MAX KORNACKI IS BORN, A SUNDAY</div>
+    <div class="item">August 31 — Michael Jackson's Bad released</div>
+    <div class="item">September 25 — The Princess Bride opens in theaters</div>
+    <div class="item">October 16 — Baby Jessica rescued from a well in Texas</div>
+    <div class="item">October 19 — Black Monday crash</div>
+    <div class="item">December — INF Treaty signed</div>
+  </div>
+  <div class="bugle-ad">"Fine Cigars &amp; Sundries — Est. 1922 — Serving Manhattan Since Before the Bomb"</div>
+  <div class="pagefooter"><div class="tag">⚡ WORTHY SINCE AUGUST 9, 1987 · JONATHAN MAX KORNACKI · THE MIGHTY 39</div></div>
+  <div class="navbtns"><button onclick="showPage(1)">← Hero</button><button onclick="showPage(3)">Next: Poster →</button></div>
+</div>
+
+<!-- PAGE 3: POSTER -->
+<div class="page" id="page3">
+  <div class="poster-title">ASGARD PRESENTS</div>
+  <div class="herosub" style="color:var(--lightning-gold)">THE THUNDER BEGAN ON A SUNDAY</div>
+  <div class="bolt-div"></div>
+  <div class="callouts">
+    <div class="callout"><b>Appetite for Destruction</b> was 19 days old at Jon's birth.</div>
+    <div class="callout"><b>The Joshua Tree</b> by U2 was #1 the week Jon was born.</div>
+    <div class="callout"><b>The Living Daylights</b> — Timothy Dalton's Bond debut — was the #1 movie that week.</div>
+    <div class="callout"><b>Whitney Houston</b> shared the exact birthday, turning 24 that day.</div>
+    <div class="callout"><b>Nixon resigned</b> the presidency on this date in 1974.</div>
+    <div class="callout"><b>Jesse Owens</b> won his 4th gold medal on this date in 1936.</div>
+    <div class="callout">The <b>Nagasaki</b> atomic bombing anniversary falls on this date, 1945.</div>
+    <div class="callout">Born <b>10 weeks before Black Monday.</b></div>
+    <div class="callout"><b>Bad</b> by Michael Jackson dropped 22 days after birth.</div>
+    <div class="callout"><b>The Princess Bride</b> released 47 days after birth.</div>
+  </div>
+  <div class="poster-strip">WORTHY SINCE AUGUST 9, 1987</div>
+  <div class="pagefooter"><div class="tag">⚡ WORTHY SINCE AUGUST 9, 1987 · JONATHAN MAX KORNACKI · THE MIGHTY 39</div></div>
+  <div class="navbtns"><button onclick="showPage(2)">← Bugle</button><button onclick="showPage(4)">Next: S.H.I.E.L.D. →</button></div>
+</div>
+
+<!-- PAGE 4: SHIELD -->
+<div class="page" id="page4">
+  <div class="classified-watermark">CLASSIFIED</div>
+  <div class="shield-header">SUBJECT: JONATHAN MAX KORNACKI — ASGARDIAN CLASSIFICATION: WORTHY</div>
+  <div class="intel-grid">
+    <div class="intel-card"><div>Gasoline</div><div class="then">1987: $0.90</div><div class="now">2026: $4.26</div><div class="mult">×4.7</div></div>
+    <div class="intel-card"><div>Bread</div><div class="then">1987: $0.57</div><div class="now">2026: $1.87</div><div class="mult">×3.3</div></div>
+    <div class="intel-card"><div>Eggs (doz)</div><div class="then">1987: $0.78</div><div class="now">2026: $2.25</div><div class="mult">×2.9</div></div>
+    <div class="intel-card"><div>Bacon</div><div class="then">1987: $1.79</div><div class="now">2026: $6.83</div><div class="mult">×3.8</div></div>
+    <div class="intel-card"><div>New Home</div><div class="then">1987: $104,500</div><div class="now">2026: $387,400</div><div class="mult">×3.7</div></div>
+    <div class="intel-card"><div>New Car</div><div class="then">1987: $10,900</div><div class="now">2026: $49,461</div><div class="mult">×4.5</div></div>
+    <div class="intel-card"><div>Minimum Wage</div><div class="then">1987: $3.35</div><div class="now">2026: $7.25</div><div class="mult">×2.2</div></div>
+    <div class="intel-card"><div>Movie Ticket</div><div class="then">1987: $3.91</div><div class="now">2026: $15.00</div><div class="mult">×3.8</div></div>
+    <div class="intel-card"><div>U.S. Population</div><div class="then">1987: 243M</div><div class="now">2026: 341.8M</div></div>
+    <div class="intel-card"><div>World Population</div><div class="then">1987: 5B</div><div class="now">2026: 8.2B</div></div>
+  </div>
+  <div class="marvel-note" style="border-color:var(--electric-blue);background:rgba(59,169,255,.08);max-width:900px;">In 1987 you could fill a tank, buy groceries, and see a movie for what a streaming subscription costs today.</div>
+  <div class="pagefooter"><div class="tag" style="color:var(--electric-blue);text-shadow:0 0 10px var(--electric-blue);">⚡ WORTHY SINCE AUGUST 9, 1987 · JONATHAN MAX KORNACKI · THE MIGHTY 39</div></div>
+  <div class="navbtns"><button onclick="showPage(3)">← Poster</button><button onclick="showPage(5)">Next: 1987 →</button></div>
+</div>
+
+<!-- PAGE 5: MARVEL UNIVERSE 1987 -->
+<div class="page" id="page5">
+  <h2 style="text-align:center;font-size:clamp(28px,6vw,48px);color:var(--lightning-gold);">MARVEL UNIVERSE 1987</h2>
+  <div class="section-label">TOP MOVIES OF THE YEAR</div>
+  <div class="marvel-grid">
+    <div class="marvel-card"><img src="https://upload.wikimedia.org/wikipedia/en/1/1a/Lethal_Weapon_%281987_film_poster%29.jpg" onerror="this.style.display='none'"><p>Lethal Weapon — #1 at the box office that year</p></div>
+    <div class="marvel-card"><img src="https://upload.wikimedia.org/wikipedia/en/8/8f/Predator1987.jpg" onerror="this.style.display='none'"><p>Predator</p></div>
+    <div class="marvel-card"><img src="https://upload.wikimedia.org/wikipedia/en/8/8c/WallStreetMoviePoster.jpg" onerror="this.style.display='none'"><p>Wall Street</p></div>
+    <div class="marvel-card"><img src="https://upload.wikimedia.org/wikipedia/en/9/98/Princessbrideposter.jpg" onerror="this.style.display='none'"><p>The Princess Bride — released 47 days after Jon, he missed the premiere but only just</p></div>
+    <div class="marvel-card"><img src="https://upload.wikimedia.org/wikipedia/en/8/8e/Full_metal_jacket.jpg" onerror="this.style.display='none'"><p>Full Metal Jacket</p></div>
+    <div class="marvel-card"><img src="https://upload.wikimedia.org/wikipedia/en/8/8c/Dirty_Dancing.jpg" onerror="this.style.display='none'"><p>Dirty Dancing</p></div>
+  </div>
+  <div class="section-label" style="margin-top:20px;">TOP ALBUMS OF THE YEAR</div>
+  <div class="marvel-grid">
+    <div class="marvel-card"><img src="https://upload.wikimedia.org/wikipedia/en/6/60/GunsnRosesAppetiteforDestructionalbumcover.jpg" onerror="this.style.display='none'"><p>Appetite for Destruction — 19 days old at birth <button class="playbtn" onclick="openJukebox('gnr')">▶</button></p></div>
+    <div class="marvel-card"><img src="https://upload.wikimedia.org/wikipedia/en/4/4a/U2_The_Joshua_Tree.png" onerror="this.style.display='none'"><p>The Joshua Tree — #1 the week he was born <button class="playbtn" onclick="openJukebox('u2jt')">▶</button></p></div>
+    <div class="marvel-card"><img src="https://upload.wikimedia.org/wikipedia/en/5/51/Michael_Jackson_-_Bad.png" onerror="this.style.display='none'"><p>Bad — released 22 days after birth <button class="playbtn" onclick="openJukebox('mj_bad')">▶</button></p></div>
+    <div class="marvel-card"><img src="https://upload.wikimedia.org/wikipedia/en/2/28/Prince_Sign_o_the_Times.jpg" onerror="this.style.display='none'"><p>Sign o the Times <button class="playbtn" onclick="openJukebox('prince')">▶</button></p></div>
+  </div>
+  <div class="marvel-note">In 1987 Walt Simonson was finishing his legendary Thor run — the greatest Thor comics ever written. Jon was born at the peak of Thor's golden age.</div>
+  <div class="pagefooter"><div class="tag">⚡ WORTHY SINCE AUGUST 9, 1987 · JONATHAN MAX KORNACKI · THE MIGHTY 39</div></div>
+  <div class="navbtns"><button onclick="showPage(4)">← S.H.I.E.L.D.</button><button onclick="showPage(6)">Next: Asgard →</button></div>
+</div>
+
+<!-- PAGE 6: HALL OF ASGARD -->
+<div class="page" id="page6">
+  <div class="bulbs" id="bulbrow"></div>
+  <h2 style="text-align:center;font-size:clamp(28px,6vw,44px);color:var(--lightning-gold);text-shadow:0 0 16px rgba(240,192,64,.5);">THOSE DEEMED WORTHY OF AUGUST 9</h2>
+  <div class="filmreel-border">
+    <div class="hall-grid">
+      <div class="hall-card"><div class="frame"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/Whitney_Houston_Welcome_Home_Heroes_1_cropped.jpg" onerror="this.style.display='none'"></div><h4>Whitney Houston</h4><p>Born Aug 9, 1963 — turning 24 the exact day Jon was born</p></div>
+      <div class="hall-card"><div class="frame"><img src="https://upload.wikimedia.org/wikipedia/commons/9/94/Sam_Elliott_2016.jpg" onerror="this.style.display='none'"></div><h4>Sam Elliott</h4><p>Born Aug 9, 1944 — the mustache, the voice, the legend</p></div>
+      <div class="hall-card"><div class="frame"><img src="https://upload.wikimedia.org/wikipedia/commons/2/24/Gillian_Anderson_2016.jpg" onerror="this.style.display='none'"></div><h4>Gillian Anderson</h4><p>Born Aug 9, 1968 — Agent Scully, X-Files</p></div>
+      <div class="hall-card"><div class="frame"><img src="https://upload.wikimedia.org/wikipedia/commons/7/7a/Eric_Bana_2011.jpg" onerror="this.style.display='none'"></div><h4>Eric Bana</h4><p>Born Aug 9, 1968 — played Bruce Banner in Hulk, 2003. A Marvel connection.</p></div>
+      <div class="hall-card"><div class="frame"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6e/Anna_Kendrick_2015.jpg" onerror="this.style.display='none'"></div><h4>Anna Kendrick</h4><p>Born Aug 9, 1985 — just 2 years older than Jon</p></div>
+      <div class="hall-card"><div class="frame"><img src="https://upload.wikimedia.org/wikipedia/commons/3/3a/Rod_Laver_1969.jpg" onerror="this.style.display='none'"></div><h4>Rod Laver</h4><p>Tennis legend, born Aug 9, 1938</p></div>
+      <div class="hall-card"><div class="frame"><img src="https://upload.wikimedia.org/wikipedia/commons/0/0e/Audrey_Tautou_Cannes_2013.jpg" onerror="this.style.display='none'"></div><h4>Audrey Tautou</h4><p>Born Aug 9, 1976</p></div>
+    </div>
+  </div>
+  <div class="section-label" style="margin-top:24px;">HISTORIC AUGUST 9</div>
+  <div class="hall-grid">
+    <div class="hall-card"><h4>1974</h4><p>Nixon resigns the presidency, Ford sworn in</p></div>
+    <div class="hall-card"><h4>1945</h4><p>Atomic bomb dropped on Nagasaki</p></div>
+    <div class="hall-card"><h4>1936</h4><p>Jesse Owens wins his 4th gold at the Berlin Olympics</p></div>
+    <div class="hall-card"><h4>1995</h4><p>Netscape IPO launches the dot-com era</p></div>
+    <div class="hall-card"><h4>1988</h4><p>Pete Rose banned from baseball, one year after Jon's birth</p></div>
+    <div class="hall-card"><h4>2012</h4><p>Curiosity rover begins exploring Mars</p></div>
+  </div>
+  <div class="pagefooter"><div class="tag">⚡ WORTHY SINCE AUGUST 9, 1987 · JONATHAN MAX KORNACKI · THE MIGHTY 39</div></div>
+  <div class="navbtns"><button onclick="showPage(5)">← 1987</button><button onclick="showPage(7)">Next: Soundtrack →</button></div>
+</div>
+
+<!-- PAGE 7: SOUNDTRACK OF ASGARD -->
+<div class="page" id="page7">
+  <h2 style="text-align:center;font-size:clamp(28px,6vw,44px);color:var(--electric-blue);">SOUNDTRACK OF ASGARD</h2>
+  <div class="vinyl-grid">
+    <div class="vinyl-card"><div class="vinyl-art"><div class="disc"><img src="https://upload.wikimedia.org/wikipedia/en/6/60/GunsnRosesAppetiteforDestructionalbumcover.jpg" onerror="this.style.display='none'"></div><div class="hole"></div></div><h4>Appetite for Destruction</h4><p>19 days old when Jon arrived. The riff that defined a generation was brand new.</p><button class="playbtn" onclick="openJukebox('gnr')">▶</button></div>
+    <div class="vinyl-card"><div class="vinyl-art"><div class="disc"><img src="https://upload.wikimedia.org/wikipedia/en/4/4a/U2_The_Joshua_Tree.png" onerror="this.style.display='none'"></div><div class="hole"></div></div><h4>The Joshua Tree</h4><p>#1 the week he was born. Bono was the soundtrack of his arrival.</p><button class="playbtn" onclick="openJukebox('u2jt')">▶</button></div>
+    <div class="vinyl-card"><div class="vinyl-art"><div class="disc"><img src="https://upload.wikimedia.org/wikipedia/en/5/51/Michael_Jackson_-_Bad.png" onerror="this.style.display='none'"></div><div class="hole"></div></div><h4>Bad</h4><p>Dropped 22 days after birth. MJ was waiting for Jon to show up first.</p><button class="playbtn" onclick="openJukebox('mj_bad')">▶</button></div>
+    <div class="vinyl-card"><div class="vinyl-art"><div class="disc"><img src="https://upload.wikimedia.org/wikipedia/en/2/28/Prince_Sign_o_the_Times.jpg" onerror="this.style.display='none'"></div><div class="hole"></div></div><h4>Sign O The Times</h4><p>Prince at his most sprawling and ambitious.</p><button class="playbtn" onclick="openJukebox('prince')">▶</button></div>
+    <div class="vinyl-card"><div class="vinyl-art"><div class="disc"><img src="https://upload.wikimedia.org/wikipedia/en/e/e5/Whitneyhoustonalbum.jpg" onerror="this.style.display='none'"></div><div class="hole"></div></div><h4>Whitney</h4><p>Houston's second album, released this era.</p><button class="playbtn" onclick="openJukebox('whitney')">▶</button></div>
+    <div class="vinyl-card"><div class="vinyl-art"><div class="disc"><img src="https://upload.wikimedia.org/wikipedia/en/2/25/Paul_Simon_Graceland.jpg" onerror="this.style.display='none'"></div><div class="hole"></div></div><h4>Graceland</h4><p>Paul Simon's landmark, still dominating radio.</p></div>
+  </div>
+  <div class="section-label">TOP 10 SONGS OF 1987 · FULL JUKEBOX</div>
+  <div style="max-width:600px;margin:16px auto;">
+    <div class="jbtrack"><span>1. I Still Havent Found What Im Looking For — U2</span><button class="play" onclick="openJukebox('u2haven')">▶</button></div>
+    <div class="jbtrack"><span>2. Welcome to the Jungle — Guns N Roses</span><button class="play" onclick="openJukebox('gnr')">▶</button></div>
+    <div class="jbtrack"><span>3. Bad — Michael Jackson</span><button class="play" onclick="openJukebox('mj_bad')">▶</button></div>
+    <div class="jbtrack"><span>4. I Wanna Dance with Somebody — Whitney Houston</span><button class="play" onclick="openJukebox('whitney')">▶</button></div>
+    <div class="jbtrack"><span>5. Here I Go Again — Whitesnake</span><button class="play" onclick="openJukebox('whitesnake')">▶</button></div>
+    <div class="jbtrack"><span>6. La Bamba — Los Lobos</span><button class="play" onclick="openJukebox('labamba')">▶</button></div>
+    <div class="jbtrack"><span>7. Livin on a Prayer — Bon Jovi</span><button class="play" onclick="openJukebox('bonjovi')">▶</button></div>
+    <div class="jbtrack"><span>8. Sign O The Times — Prince</span><button class="play" onclick="openJukebox('prince')">▶</button></div>
+    <div class="jbtrack"><span>9. Fight For Your Right — Beastie Boys</span><button class="play" onclick="openJukebox('beastie')">▶</button></div>
+    <div class="jbtrack"><span>10. Faith — George Michael</span><button class="play" onclick="openJukebox('george')">▶</button></div>
+  </div>
+  <div class="compare2">
+    <div class="col"><h4>1987</h4>Cassette tapes. MTV. Radio countdowns. Waiting all week for your song to play.</div>
+    <div class="col"><h4>2026</h4>Streaming. Algorithms. Instant playlists. Every song, anytime.</div>
+  </div>
+  <div style="text-align:center;margin-top:20px;font-size:13px;color:var(--storm-silver);">August 9 in Music History — Whitney Houston's birthday connects the whole story back to the sound of the era.</div>
+  <div class="pagefooter"><div class="tag" style="color:var(--electric-blue);text-shadow:0 0 10px var(--electric-blue);">SIDE A · WORTHY SINCE 1987 · THE THUNDER NEVER STOPPED</div></div>
+  <div class="navbtns"><button onclick="showPage(6)">← Asgard</button><button disabled style="opacity:.3">Next →</button></div>
+</div>
+
+<button id="jukeboxBtn" onclick="toggleJukebox()">🎵</button>
+
+<div id="jukeboxModal">
+  <div class="jbox">
+    <button class="jbclose" onclick="toggleJukebox()">✕</button>
+    <h2>⚡ JUKEBOX</h2>
+    <div class="jbplayer">
+      <div class="now" id="jbnow">Nothing playing</div>
+      <div class="jbprogress" id="jbprogress" onclick="seekTrack(event)"><div class="fill" id="jbfill"></div></div>
+      <div class="jbcontrols">
+        <button onclick="prevTrack()">⏮</button>
+        <button id="jbplaypause" onclick="togglePlay()">▶</button>
+        <button onclick="nextTrack()">⏭</button>
+      </div>
+    </div>
+    <div id="jbtracklist"></div>
+  </div>
+</div>
+
+<audio id="jbaudio" preload="none"></audio>
+
+<script>
+var PLAYLIST = [
+  { key:"u2haven",    query:"i+still+havent+found+what+im+looking+for+u2",       label:"I Still Havent Found What Im Looking For", artist:"U2" },
+  { key:"gnr",        query:"welcome+to+the+jungle+guns+n+roses",                 label:"Welcome to the Jungle",                    artist:"Guns N Roses" },
+  { key:"mj_bad",     query:"bad+michael+jackson+1987",                           label:"Bad",                                      artist:"Michael Jackson" },
+  { key:"whitney",    query:"i+wanna+dance+with+somebody+whitney+houston",        label:"I Wanna Dance with Somebody",              artist:"Whitney Houston" },
+  { key:"whitesnake", query:"here+i+go+again+whitesnake",                         label:"Here I Go Again",                          artist:"Whitesnake" },
+  { key:"labamba",    query:"la+bamba+los+lobos",                                 label:"La Bamba",                                 artist:"Los Lobos" },
+  { key:"bonjovi",    query:"livin+on+a+prayer+bon+jovi",                         label:"Livin on a Prayer",                        artist:"Bon Jovi" },
+  { key:"prince",     query:"sign+o+the+times+prince",                            label:"Sign O The Times",                         artist:"Prince" },
+  { key:"beastie",    query:"fight+for+your+right+beastie+boys",                  label:"Fight For Your Right",                     artist:"Beastie Boys" },
+  { key:"george",     query:"faith+george+michael",                               label:"Faith",                                    artist:"George Michael" },
+  { key:"starship",   query:"nothing+gonna+stop+us+now+starship",                 label:"Nothings Gonna Stop Us Now",               artist:"Starship" },
+  { key:"u2jt",       query:"with+or+without+you+u2+joshua+tree",                 label:"With or Without You",                      artist:"U2" }
+];
+
+var currentIndex = -1;
+var previewCache = {};
+var audioEl = document.getElementById("jbaudio");
+var isPlaying = false;
+
+function showPage(n){
+  var pages = document.querySelectorAll(".page");
+  for(var i=0;i<pages.length;i++){ pages[i].classList.remove("active"); }
+  document.getElementById("page"+n).classList.add("active");
+  var btns = document.querySelectorAll("#topnav button");
+  for(var j=0;j<btns.length;j++){ btns[j].classList.remove("active"); }
+  var activeBtn = document.querySelector("#topnav button[data-p=\"" + n + "\"]");
+  if(activeBtn){ activeBtn.classList.add("active"); }
+  window.scrollTo(0,0);
+}
+
+function buildBulbs(){
+  var row = document.getElementById("bulbrow");
+  if(!row) return;
+  for(var i=0;i<24;i++){
+    var s = document.createElement("span");
+    row.appendChild(s);
+  }
+}
+buildBulbs();
+
+function renderTracklist(){
+  var list = document.getElementById("jbtracklist");
+  list.innerHTML = "";
+  for(var i=0;i<PLAYLIST.length;i++){
+    (function(i){
+      var t = PLAYLIST[i];
+      var row = document.createElement("div");
+      row.className = "jbtrack";
+      row.id = "jbtrack_" + i;
+      var span = document.createElement("span");
+      span.textContent = (i+1) + ". " + t.label + " — " + t.artist;
+      var btn = document.createElement("button");
+      btn.className = "play";
+      btn.textContent = "▶";
+      btn.onclick = function(){ playTrackAtIndex(i); };
+      row.appendChild(span);
+      row.appendChild(btn);
+      list.appendChild(row);
+    })(i);
+  }
+}
+renderTracklist();
+
+function toggleJukebox(){
+  document.getElementById("jukeboxModal").classList.toggle("open");
+}
+
+function openJukebox(key){
+  var idx = -1;
+  for(var i=0;i<PLAYLIST.length;i++){ if(PLAYLIST[i].key === key){ idx = i; break; } }
+  document.getElementById("jukeboxModal").classList.add("open");
+  if(idx >= 0){ playTrackAtIndex(idx); }
+}
+
+function highlightTrack(idx){
+  var rows = document.querySelectorAll(".jbtrack");
+  for(var i=0;i<rows.length;i++){ rows[i].classList.remove("playing"); }
+  var row = document.getElementById("jbtrack_" + idx);
+  if(row){ row.classList.add("playing"); }
+}
+
+function playTrackAtIndex(idx){
+  currentIndex = idx;
+  var t = PLAYLIST[idx];
+  document.getElementById("jbnow").textContent = "Loading: " + t.label + " — " + t.artist;
+  highlightTrack(idx);
+
+  if(previewCache[t.key]){
+    startPlayback(previewCache[t.key], t);
+    return;
+  }
+
+  fetch("https://itunes.apple.com/search?term=" + t.query + "&media=music&limit=1")
+    .then(function(res){ return res.json(); })
+    .then(function(data){
+      if(data.results && data.results.length > 0 && data.results[0].previewUrl){
+        var url = data.results[0].previewUrl.replace("http://","https://");
+        previewCache[t.key] = url;
+        startPlayback(url, t);
+      } else {
+        document.getElementById("jbnow").textContent = "No preview found for " + t.label;
+      }
+    })
+    .catch(function(){
+      document.getElementById("jbnow").textContent = "Could not load " + t.label;
+    });
+}
+
+function startPlayback(url, t){
+  audioEl.src = url;
+  audioEl.load();
+  var p = audioEl.play();
+  if(p && p.then){
+    p.then(function(){
+      isPlaying = true;
+      document.getElementById("jbplaypause").textContent = "⏸";
+      document.getElementById("jbnow").textContent = "Now playing: " + t.label + " — " + t.artist;
+    }).catch(function(){
+      document.getElementById("jbnow").textContent = "Tap play to start: " + t.label;
+    });
+  }
+}
+
+function togglePlay(){
+  if(currentIndex === -1){ playTrackAtIndex(0); return; }
+  if(isPlaying){
+    audioEl.pause();
+    isPlaying = false;
+    document.getElementById("jbplaypause").textContent = "▶";
+  } else {
+    audioEl.src = audioEl.src;
+    audioEl.load();
+    var p = audioEl.play();
+    if(p && p.then){
+      p.then(function(){
+        isPlaying = true;
+        document.getElementById("jbplaypause").textContent = "⏸";
+      }).catch(function(){});
+    }
+  }
+}
+
+function nextTrack(){
+  var idx = (currentIndex + 1) % PLAYLIST.length;
+  playTrackAtIndex(idx);
+}
+
+function prevTrack(){
+  var idx = (currentIndex - 1 + PLAYLIST.length) % PLAYLIST.length;
+  playTrackAtIndex(idx);
+}
+
+function seekTrack(e){
+  var bar = document.getElementById("jbprogress");
+  var rect = bar.getBoundingClientRect();
+  var pct = (e.clientX - rect.left) / rect.width;
+  if(audioEl.duration){ audioEl.currentTime = pct * audioEl.duration; }
+}
+
+audioEl.addEventListener("timeupdate", function(){
+  if(audioEl.duration){
+    var pct = (audioEl.currentTime / audioEl.duration) * 100;
+    document.getElementById("jbfill").style.width = pct + "%";
+  }
+});
+
+audioEl.addEventListener("ended", function(){
+  nextTrack();
+});
+</script>
+</body>
+</html>
